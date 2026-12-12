@@ -38,8 +38,12 @@ const eventDetails = {
   multiple_faces: 'Multiple faces detected',
 }
 
-if (isProduction && (!process.env.DATABASE_URL || !process.env.INVIGILATOR_USERNAME || !process.env.INVIGILATOR_PASSWORD)) {
-  throw new Error('Production requires DATABASE_URL, INVIGILATOR_USERNAME, and INVIGILATOR_PASSWORD.')
+if (isProduction) {
+  const missingEnvironmentVariables = ['DATABASE_URL', 'INVIGILATOR_USERNAME', 'INVIGILATOR_PASSWORD']
+    .filter((key) => !process.env[key])
+  if (missingEnvironmentVariables.length) {
+    throw new Error(`Production is missing required environment variables: ${missingEnvironmentVariables.join(', ')}.`)
+  }
 }
 
 app.disable('x-powered-by')
